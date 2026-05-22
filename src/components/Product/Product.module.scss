@@ -99,6 +99,9 @@
 }
 
 .button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   position: absolute;
   top: -$base-size * 2;
   right: -$base-size * 2;
@@ -106,4 +109,6 @@
   border-radius: 100%;
   width: $base-size * 5;
   height: $base-size * 5;
+  padding: 0;
+  margin: 0;
 }

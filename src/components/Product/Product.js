@@ -1,76 +1,66 @@
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
+import PropTypes from 'prop-types';
 import styles from './Product.module.scss';
-import clsx from 'clsx';
+import ProductImage from '../ProductImage/ProductImage';
+import ProductForm from '../ProductForm/ProductForm';
 
-const Product = ({ title, colors, name, sizes }) => {
+const Product = ({ title, colors, name, sizes, basePrice }) => {
   const [currentColor, setCurrentColor] = useState(colors[0]);
   const [currentSize, setCurrentSize] = useState(sizes[0]?.name || '');
 
-  const currentPrice = useMemo(() => {
+  const getPrice = () => {
     const sizeData = sizes.find(size => size.name === currentSize);
-    if (sizeData) {
-      return sizeData.price;
-    }
-    return 0;
-  }, [currentSize, sizes]);
+
+    return basePrice + (sizeData ? sizeData.price : 0);
+  };
+
+  const addToCart = event => {
+    event.preventDefault();
+
+    console.log(
+      `Added to cart: ${title}, price: ${getPrice()} $, color: ${currentColor}, size: ${currentSize}`
+    );
+  };
 
   return (
     <article className={styles.product}>
-      <div className={styles.imageContainer}>
-        <img
-          className={styles.image}
-          alt={title}
-          src={`${process.env.PUBLIC_URL}/images/products/shirt-${name}--${currentColor}.jpg`}
-        />
-      </div>
+      <ProductImage
+        name={name}
+        title={title}
+        currentColor={currentColor}
+      />
 
       <div>
         <header>
           <h2 className={styles.name}>{title}</h2>
           <span className={styles.price}>
-            Cena: {currentPrice} $
+            Cena: {getPrice()} $
           </span>
         </header>
 
-        <div className={styles.sizes}>
-          <h3 className={styles.optionLabel}>Rozmiary</h3>
-
-          <ul className={styles.choices}>
-            {sizes.map(size => (
-              <li key={size.name}>
-                <button
-                  type="button"
-                  className={clsx(currentSize === size.name && styles.active)}
-                  onClick={() => setCurrentSize(size.name)}
-                >
-                  {size.name}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className={styles.colors}>
-          <h3 className={styles.optionLabel}>Kolory</h3>
-
-          <ul className={styles.choices}>
-            {colors.map(color => (
-              <li key={color}>
-                <button
-                  type="button"
-                  className={clsx(
-                    styles[`color${color[0].toUpperCase() + color.slice(1)}`],
-                    currentColor === color && styles.active
-                  )}
-                  onClick={() => setCurrentColor(color)}
-                />
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ProductForm
+          colors={colors}
+          sizes={sizes}
+          currentColor={currentColor}
+          currentSize={currentSize}
+          setCurrentColor={setCurrentColor}
+          setCurrentSize={setCurrentSize}
+          onSubmit={addToCart}
+        />
       </div>
     </article>
   );
+};
+
+Product.propTypes = {
+  title: PropTypes.string.isRequired,
+  name: PropTypes.string.isRequired,
+  basePrice: PropTypes.number.isRequired,
+  colors: PropTypes.arrayOf(PropTypes.string).isRequired,
+  sizes: PropTypes.arrayOf(PropTypes.shape({
+    name: PropTypes.string.isRequired,
+    price: PropTypes.number.isRequired,
+  })).isRequired,
 };
 
 export default Product;
