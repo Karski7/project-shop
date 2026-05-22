@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 import styles from './Product.module.scss';
 import ProductImage from '../ProductImage/ProductImage';
@@ -8,17 +8,17 @@ const Product = ({ title, colors, name, sizes, basePrice }) => {
   const [currentColor, setCurrentColor] = useState(colors[0]);
   const [currentSize, setCurrentSize] = useState(sizes[0]?.name || '');
 
-  const getPrice = () => {
+  const price = useMemo(() => {
     const sizeData = sizes.find(size => size.name === currentSize);
 
     return basePrice + (sizeData ? sizeData.price : 0);
-  };
+  }, [basePrice, currentSize, sizes]);
 
   const addToCart = event => {
     event.preventDefault();
 
     console.log(
-      `Added to cart: ${title}, price: ${getPrice()} $, color: ${currentColor}, size: ${currentSize}`
+      `Added to cart: ${title}, price: ${price} $, color: ${currentColor}, size: ${currentSize}`
     );
   };
 
@@ -34,7 +34,7 @@ const Product = ({ title, colors, name, sizes, basePrice }) => {
         <header>
           <h2 className={styles.name}>{title}</h2>
           <span className={styles.price}>
-            Cena: {getPrice()} $
+            Cena: {price} $
           </span>
         </header>
 
